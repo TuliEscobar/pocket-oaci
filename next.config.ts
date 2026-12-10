@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
     images: {
         unoptimized: true,
     },
+    // Ensure Vercel serverless function bundles official RAG chunks for Hybrid BM25 + Vector retrieval
+    outputFileTracingIncludes: {
+        '/api/chat': ['./data/chunks/**/*'],
+    },
     // Optional: Add trailing slashes for better compatibility
     trailingSlash: true,
 };

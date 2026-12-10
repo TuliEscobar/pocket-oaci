@@ -102,11 +102,12 @@ export default function HomePage() {
     }
   };
 
-  const [hasUsedFreeQuery, setHasUsedFreeQuery] = useState(false);
+  const [freeQueryCount, setFreeQueryCount] = useState(0);
+  const FREE_GUEST_LIMIT = 5;
 
   useEffect(() => {
-    const used = localStorage.getItem('oaci_free_query_used');
-    if (used) setHasUsedFreeQuery(true);
+    const count = parseInt(localStorage.getItem('oaci_free_queries_count') || '0', 10);
+    if (!isNaN(count)) setFreeQueryCount(count);
   }, []);
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -114,11 +115,10 @@ export default function HomePage() {
     if (!query.trim()) return;
 
     if (!isSignedIn) {
-      if (hasUsedFreeQuery) {
+      if (freeQueryCount >= FREE_GUEST_LIMIT) {
         openSignIn();
         return;
       }
-      // Allow one free query
     }
 
     setLoading(true);
@@ -192,6 +192,12 @@ export default function HomePage() {
         }
       }
 
+      if (!isSignedIn) {
+        const nextCount = freeQueryCount + 1;
+        setFreeQueryCount(nextCount);
+        localStorage.setItem('oaci_free_queries_count', String(nextCount));
+      }
+
     } catch (err: any) {
       console.error(err);
       setResponse({
@@ -201,10 +207,6 @@ export default function HomePage() {
       });
     } finally {
       setLoading(false);
-      if (!isSignedIn) {
-        setHasUsedFreeQuery(true);
-        localStorage.setItem('oaci_free_query_used', 'true');
-      }
     }
   };
 
